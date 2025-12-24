@@ -1,0 +1,10 @@
+^E:\VSCODE_PROJECT\COMPUTER_GRAPHICS\FINAL_PROJ\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SE:/vscode_project/computer_graphics/final_proj -BE:/vscode_project/computer_graphics/final_proj/build --check-stamp-file E:/vscode_project/computer_graphics/final_proj/build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
