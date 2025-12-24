@@ -386,8 +386,12 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\Camera.cpp" />
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\CelestialObject.cpp" />
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\HierarchyManager.cpp" />
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\InitShader.cpp" />
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\MeshPainter.cpp" />
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\SceneObject.cpp" />
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\TransformNode.cpp" />
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\TriMesh.cpp" />
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\glad.c" />
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\main.cpp" />

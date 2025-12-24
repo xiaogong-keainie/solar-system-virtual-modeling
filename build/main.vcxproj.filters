@@ -4,10 +4,22 @@
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\Camera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\CelestialObject.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\HierarchyManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\InitShader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\MeshPainter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\SceneObject.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\TransformNode.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\TriMesh.cpp">

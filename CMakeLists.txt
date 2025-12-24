@@ -20,6 +20,8 @@ project(main)
 
 # target
 aux_source_directory("./" PROJECT_SOURCES)
+# 添加CelestialObject.cpp到源文件列表
+list(APPEND PROJECT_SOURCES "./CelestialObject.cpp")
 add_executable(main ${PROJECT_SOURCES})
 target_include_directories(main PRIVATE include)
 
