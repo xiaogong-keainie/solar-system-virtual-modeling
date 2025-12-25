@@ -28,11 +28,15 @@ public:
     void setOrbitAxis(const glm::vec3& axis) { orbitAxis = axis; }
     glm::vec3 getOrbitAxis() const { return orbitAxis; }
 
+    void setRotationAxis(const glm::vec3& axis) { rotationAxis = axis; }
+    glm::vec3 getRotationAxis() const { return rotationAxis; }
+
     // 更新方法 - 实现自转和公转
     virtual void update(float deltaTime) override;
 
 protected:
     float rotationSpeed;    // 自转速度
+    glm::vec3 rotationAxis; // 自转轴
     float orbitRadius;      // 公转半径
     float orbitSpeed;       // 公转速度
     glm::vec3 orbitAxis;    // 公转轴

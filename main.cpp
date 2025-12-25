@@ -61,6 +61,7 @@ void init()
 	auto sun = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	sun->setTriMesh(sun_mesh);
 	sun->setRotationSpeed(0.2f); // 太阳自转
+	sun->setRotationAxis(glm::vec3(0.0f, 1.0f, 0.0f)); // 太阳自转轴
 	meshList.push_back(sun_mesh);
 
 	// 生成水星
@@ -78,6 +79,7 @@ void init()
 	auto mercury = std::make_shared<CelestialObject>(glm::vec3(2.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mercury->setTriMesh(mercury_mesh);
 	mercury->setRotationSpeed(1.0f); // 水星自转
+	mercury->setRotationAxis(glm::vec3(0.0f, 1.0f, 0.0f)); // 水星自转轴
 	mercury->setOrbitRadius(2.0f); // 水星公转半径
 	mercury->setOrbitSpeed(0.8f); // 水星公转速度
 	sun->addChild(mercury); // 水星围绕太阳
@@ -98,6 +100,7 @@ void init()
 	auto venus = std::make_shared<CelestialObject>(glm::vec3(2.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	venus->setTriMesh(venus_mesh);
 	venus->setRotationSpeed(0.8f); // 金星自转
+	venus->setRotationAxis(glm::vec3(0.0f, -1.0f, 0.0f)); // 金星自转轴（逆向自转）
 	venus->setOrbitRadius(2.5f); // 金星公转半径
 	venus->setOrbitSpeed(0.6f); // 金星公转速度
 	sun->addChild(venus); // 金星围绕太阳
@@ -117,7 +120,8 @@ void init()
 
 	auto earth = std::make_shared<CelestialObject>(glm::vec3(3.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	earth->setTriMesh(earth_mesh);
-	earth->setRotationSpeed(10.0f); // 地球自转
+	earth->setRotationSpeed(1.0f); // 地球自转
+	earth->setRotationAxis(glm::vec3(0.0f, 0.985f, 0.174f)); // 地球自转轴（约23.4度倾斜）
 	earth->setOrbitRadius(3.0f); // 地球公转半径
 	earth->setOrbitSpeed(0.5f); // 地球公转速度
 	sun->addChild(earth); // 地球围绕太阳
@@ -138,6 +142,7 @@ void init()
 	auto moon = std::make_shared<CelestialObject>(glm::vec3(0.3, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	moon->setTriMesh(moon_mesh);
 	moon->setRotationSpeed(1.0f); // 月球自转
+	moon->setRotationAxis(glm::vec3(0.0f, 0.985f, 0.174f)); // 月球自转轴（近似跟随地球）
 	moon->setOrbitRadius(0.3f); // 月球绕地球公转半径
 	moon->setOrbitSpeed(1.5f); // 月球绕地球公转速度
 	earth->addChild(moon); // 月球围绕地球
@@ -158,6 +163,7 @@ void init()
 	auto mars = std::make_shared<CelestialObject>(glm::vec3(3.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mars->setTriMesh(mars_mesh);
 	mars->setRotationSpeed(0.9f); // 火星自转
+	mars->setRotationAxis(glm::vec3(0.0f, 0.985f, 0.174f)); // 火星自转轴（约25度倾斜）
 	mars->setOrbitRadius(3.5f); // 火星公转半径
 	mars->setOrbitSpeed(0.4f); // 火星公转速度
 	sun->addChild(mars); // 火星围绕太阳
@@ -178,6 +184,7 @@ void init()
 	auto jupiter = std::make_shared<CelestialObject>(glm::vec3(4.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	jupiter->setTriMesh(jupiter_mesh);
 	jupiter->setRotationSpeed(1.5f); // 木星自转（较快）
+	jupiter->setRotationAxis(glm::vec3(0.0f, 0.996f, 0.087f)); // 木星自转轴（约5度倾斜）
 	jupiter->setOrbitRadius(4.0f); // 木星公转半径
 	jupiter->setOrbitSpeed(0.3f); // 木星公转速度
 	sun->addChild(jupiter); // 木星围绕太阳
@@ -198,6 +205,7 @@ void init()
 	auto saturn = std::make_shared<CelestialObject>(glm::vec3(4.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn->setTriMesh(saturn_mesh);
 	saturn->setRotationSpeed(1.4f); // 土星自转
+	saturn->setRotationAxis(glm::vec3(0.0f, 0.866f, 0.5f)); // 土星自转轴（约27度倾斜）
 	saturn->setOrbitRadius(4.5f); // 土星公转半径
 	saturn->setOrbitSpeed(0.15f); // 土星公转速度
 	sun->addChild(saturn); // 土星围绕太阳
@@ -218,6 +226,7 @@ void init()
 	auto saturn_ring = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn_ring->setTriMesh(saturn_ring_mesh);
 	saturn_ring->setRotationSpeed(1.6f); // 土星环自转
+	saturn_ring->setRotationAxis(glm::vec3(0.0f, 0.866f, 0.5f)); // 土星环自转轴（与土星相同）
 	// 土星环不需要公转，因为它已经作为土星的子节点，会跟随土星运动
 	saturn->addChild(saturn_ring); // 土星环围绕土星
 	meshList.push_back(saturn_ring_mesh);
@@ -237,6 +246,7 @@ void init()
 	auto uranus = std::make_shared<CelestialObject>(glm::vec3(5.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	uranus->setTriMesh(uranus_mesh);
 	uranus->setRotationSpeed(1.1f); // 天王星自转
+	uranus->setRotationAxis(glm::vec3(0.0f, -0.174f, 0.985f)); // 天王星自转轴（约98度倾斜，几乎是横躺）
 	uranus->setOrbitRadius(5.0f); // 天王星公转半径
 	uranus->setOrbitSpeed(0.1f); // 天王星公转速度
 	sun->addChild(uranus); // 天王星围绕太阳
@@ -257,6 +267,7 @@ void init()
 	auto neptune = std::make_shared<CelestialObject>(glm::vec3(5.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	neptune->setTriMesh(neptune_mesh);
 	neptune->setRotationSpeed(1.0f); // 海王星自转
+	neptune->setRotationAxis(glm::vec3(0.0f, 0.996f, 0.087f)); // 海王星自转轴（约28度倾斜）
 	neptune->setOrbitRadius(5.5f); // 海王星公转半径
 	neptune->setOrbitSpeed(0.08f); // 海王星公转速度
 	sun->addChild(neptune); // 海王星围绕太阳

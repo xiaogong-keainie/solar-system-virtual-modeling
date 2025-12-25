@@ -11,6 +11,7 @@ float g_size_scale_base = 1.0f;          // 天体大小基值
 CelestialObject::CelestialObject()
     : SceneObject()
     , rotationSpeed(0.5f)
+    , rotationAxis(0.0f, 1.0f, 0.0f)  // 默认绕Y轴自转
     , orbitRadius(0.0f)
     , orbitSpeed(0.0f)
     , orbitAxis(0.0f, 1.0f, 0.0f)  // 默认绕Y轴公转
@@ -24,6 +25,7 @@ CelestialObject::CelestialObject()
 CelestialObject::CelestialObject(const glm::vec3& position, const glm::vec3& rotation, const glm::vec3& scale)
     : SceneObject(position, rotation, scale)
     , rotationSpeed(0.5f)
+    , rotationAxis(0.0f, 1.0f, 0.0f)  // 默认绕Y轴自转
     , orbitRadius(0.0f)
     , orbitSpeed(0.0f)
     , orbitAxis(0.0f, 1.0f, 0.0f)  // 默认绕Y轴公转
@@ -43,7 +45,11 @@ void CelestialObject::update(float deltaTime) {
 
     // 更新自转
     glm::vec3 currentRotation = getRotation();
-    currentRotation.y += adjustedRotationSpeed * deltaTime;
+    currentRotation += rotationAxis * adjustedRotationSpeed * deltaTime; // 使用自定义自转轴
+    // 将角度限制在0-360度范围内，避免浮点数累积误差
+    currentRotation.x = fmodf(currentRotation.x, 360.0f);
+    currentRotation.y = fmodf(currentRotation.y, 360.0f);
+    currentRotation.z = fmodf(currentRotation.z, 360.0f);
     setRotation(currentRotation);
 
     // 使用全局基值调整公转速度
