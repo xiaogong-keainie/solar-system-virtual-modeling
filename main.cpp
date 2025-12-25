@@ -49,8 +49,8 @@ void init()
 	TriMesh *sun_mesh = new TriMesh();
 	sun_mesh->generateSphere(50, 1.0); // 50个分割，半1.0
 	sun_mesh->setTranslation(glm::vec3(0.0, 0.0, 0.0)); // 放在原点
-	sun_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	sun_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	sun_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	sun_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	sun_mesh->setAmbient(glm::vec4(0.2, 0.2, 0.2, 1.0)); // 环境光
 	sun_mesh->setDiffuse(glm::vec4(0.7, 0.7, 0.7, 1.0)); // 漫反射
 	sun_mesh->setSpecular(glm::vec4(0.2, 0.2, 0.2, 1.0)); // 镜面反射
@@ -58,7 +58,7 @@ void init()
 	painter->addMesh(sun_mesh, "mesh_sun", "./assets/2k_sun.jpg", vshader, fshader); 	// 指定太阳纹理与着色器
 
 	// 创建太阳的场景对象
-	auto sun = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto sun = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	sun->setTriMesh(sun_mesh);
 	sun->setRotationSpeed(0.2f); // 太阳自转
 	meshList.push_back(sun_mesh);
@@ -67,15 +67,15 @@ void init()
 	TriMesh *mercury_mesh = new TriMesh();
 	mercury_mesh->generateSphere(30, 0.1); // 半径较小
 	mercury_mesh->setTranslation(glm::vec3(2.0, 0.0, 0.0)); // 绕太阳公转轨道（相对于父节点的偏移）
-	mercury_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	mercury_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	mercury_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	mercury_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mercury_mesh->setAmbient(glm::vec4(0.18, 0.15, 0.12, 1.0)); // 水星颜色偏暗灰色
 	mercury_mesh->setDiffuse(glm::vec4(0.5, 0.45, 0.4, 1.0));
 	mercury_mesh->setSpecular(glm::vec4(0.1, 0.1, 0.1, 1.0));
 	mercury_mesh->setShininess(10.0);
 	painter->addMesh(mercury_mesh, "mesh_mercury", "./assets/2k_mercury.jpg", vshader, fshader);
 
-	auto mercury = std::make_shared<CelestialObject>(glm::vec3(2.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto mercury = std::make_shared<CelestialObject>(glm::vec3(2.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mercury->setTriMesh(mercury_mesh);
 	mercury->setRotationSpeed(1.0f); // 水星自转
 	mercury->setOrbitRadius(2.0f); // 水星公转半径
@@ -87,15 +87,15 @@ void init()
 	TriMesh *venus_mesh = new TriMesh();
 	venus_mesh->generateSphere(30, 0.15); // 比水星稍大
 	venus_mesh->setTranslation(glm::vec3(2.5, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	venus_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	venus_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	venus_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	venus_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	venus_mesh->setAmbient(glm::vec4(0.6, 0.5, 0.3, 1.0)); // 金星偏黄
 	venus_mesh->setDiffuse(glm::vec4(0.8, 0.7, 0.5, 1.0));
 	venus_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	venus_mesh->setShininess(20.0);
 	painter->addMesh(venus_mesh, "mesh_venus", "./assets/2k_venus_surface.jpg", vshader, fshader);
 
-	auto venus = std::make_shared<CelestialObject>(glm::vec3(2.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto venus = std::make_shared<CelestialObject>(glm::vec3(2.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	venus->setTriMesh(venus_mesh);
 	venus->setRotationSpeed(0.8f); // 金星自转
 	venus->setOrbitRadius(2.5f); // 金星公转半径
@@ -107,17 +107,17 @@ void init()
 	TriMesh *earth_mesh = new TriMesh();
 	earth_mesh->generateSphere(30, 0.18); // 稍大一些
 	earth_mesh->setTranslation(glm::vec3(3.0, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	earth_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	earth_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	earth_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	earth_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	earth_mesh->setAmbient(glm::vec4(0.1, 0.2, 0.3, 1.0)); // 地球偏蓝绿色
 	earth_mesh->setDiffuse(glm::vec4(0.2, 0.5, 0.7, 1.0));
 	earth_mesh->setSpecular(glm::vec4(0.2, 0.2, 0.2, 1.0));
 	earth_mesh->setShininess(30.0);
 	painter->addMesh(earth_mesh, "mesh_earth", "./assets/2k_earth_daymap.jpg", vshader, fshader);
 
-	auto earth = std::make_shared<CelestialObject>(glm::vec3(3.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto earth = std::make_shared<CelestialObject>(glm::vec3(3.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	earth->setTriMesh(earth_mesh);
-	earth->setRotationSpeed(1.2f); // 地球自转
+	earth->setRotationSpeed(10.0f); // 地球自转
 	earth->setOrbitRadius(3.0f); // 地球公转半径
 	earth->setOrbitSpeed(0.5f); // 地球公转速度
 	sun->addChild(earth); // 地球围绕太阳
@@ -127,15 +127,15 @@ void init()
 	TriMesh *moon_mesh = new TriMesh();
 	moon_mesh->generateSphere(20, 0.05); // 月球较小
 	moon_mesh->setTranslation(glm::vec3(0.3, 0.0, 0.0)); // 相对于地球的位置（相对于父节点的偏移）
-	moon_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	moon_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	moon_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	moon_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	moon_mesh->setAmbient(glm::vec4(0.4, 0.4, 0.4, 1.0)); // 月球偏灰色
 	moon_mesh->setDiffuse(glm::vec4(0.7, 0.7, 0.7, 1.0));
 	moon_mesh->setSpecular(glm::vec4(0.1, 0.1, 0.1, 1.0));
 	moon_mesh->setShininess(5.0);
 	painter->addMesh(moon_mesh, "mesh_moon", "./assets/2k_moon.jpg", vshader, fshader);
 
-	auto moon = std::make_shared<CelestialObject>(glm::vec3(0.3, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto moon = std::make_shared<CelestialObject>(glm::vec3(0.3, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	moon->setTriMesh(moon_mesh);
 	moon->setRotationSpeed(1.0f); // 月球自转
 	moon->setOrbitRadius(0.3f); // 月球绕地球公转半径
@@ -147,15 +147,15 @@ void init()
 	TriMesh *mars_mesh = new TriMesh();
 	mars_mesh->generateSphere(30, 0.14); // 稍小于地球
 	mars_mesh->setTranslation(glm::vec3(3.5, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	mars_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	mars_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	mars_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	mars_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mars_mesh->setAmbient(glm::vec4(0.6, 0.3, 0.2, 1.0)); // 火星偏红
 	mars_mesh->setDiffuse(glm::vec4(0.8, 0.4, 0.3, 1.0));
 	mars_mesh->setSpecular(glm::vec4(0.2, 0.1, 0.1, 1.0));
 	mars_mesh->setShininess(25.0);
 	painter->addMesh(mars_mesh, "mesh_mars", "./assets/2k_mars.jpg", vshader, fshader);
 
-	auto mars = std::make_shared<CelestialObject>(glm::vec3(3.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto mars = std::make_shared<CelestialObject>(glm::vec3(3.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	mars->setTriMesh(mars_mesh);
 	mars->setRotationSpeed(0.9f); // 火星自转
 	mars->setOrbitRadius(3.5f); // 火星公转半径
@@ -168,14 +168,14 @@ void init()
 	jupiter_mesh->generateSphere(40, 0.35); // 比较大
 	jupiter_mesh->setTranslation(glm::vec3(4.0, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
 	jupiter_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
-	jupiter_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	jupiter_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	jupiter_mesh->setAmbient(glm::vec4(0.6, 0.5, 0.4, 1.0)); // 木星偏黄棕色
 	jupiter_mesh->setDiffuse(glm::vec4(0.8, 0.7, 0.6, 1.0));
 	jupiter_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	jupiter_mesh->setShininess(15.0);
 	painter->addMesh(jupiter_mesh, "mesh_jupiter", "./assets/2k_jupiter.jpg", vshader, fshader);
 
-	auto jupiter = std::make_shared<CelestialObject>(glm::vec3(4.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto jupiter = std::make_shared<CelestialObject>(glm::vec3(4.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	jupiter->setTriMesh(jupiter_mesh);
 	jupiter->setRotationSpeed(1.5f); // 木星自转（较快）
 	jupiter->setOrbitRadius(4.0f); // 木星公转半径
@@ -188,14 +188,14 @@ void init()
 	saturn_mesh->generateSphere(35, 0.3); // 大小适中
 	saturn_mesh->setTranslation(glm::vec3(4.5, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
 	saturn_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
-	saturn_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	saturn_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn_mesh->setAmbient(glm::vec4(0.7, 0.6, 0.5, 1.0)); // 土星偏金黄色
 	saturn_mesh->setDiffuse(glm::vec4(0.9, 0.8, 0.7, 1.0));
 	saturn_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	saturn_mesh->setShininess(20.0);
 	painter->addMesh(saturn_mesh, "mesh_saturn", "./assets/2k_saturn.jpg", vshader, fshader);
 
-	auto saturn = std::make_shared<CelestialObject>(glm::vec3(4.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto saturn = std::make_shared<CelestialObject>(glm::vec3(4.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn->setTriMesh(saturn_mesh);
 	saturn->setRotationSpeed(1.4f); // 土星自转
 	saturn->setOrbitRadius(4.5f); // 土星公转半径
@@ -207,15 +207,15 @@ void init()
 	TriMesh *saturn_ring_mesh = new TriMesh();
 	saturn_ring_mesh->generateRing(60, 0.35, 0.45); // 60个分割，内半径0.4，外半径0.7
 	saturn_ring_mesh->setTranslation(glm::vec3(0.0, 0.0, 0.0)); // 相对于土星的位置（相对于父节点的偏移）
-	saturn_ring_mesh->setRotation(glm::vec3(45.0, 0.0, 0.0));
-	saturn_ring_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	saturn_ring_mesh->setRotation(glm::vec3(70.0, 0.0, 0.0));
+	saturn_ring_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn_ring_mesh->setAmbient(glm::vec4(0.7, 0.6, 0.5, 1.0)); // 与土星相似的颜色
 	saturn_ring_mesh->setDiffuse(glm::vec4(0.9, 0.8, 0.7, 1.0));
 	saturn_ring_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	saturn_ring_mesh->setShininess(20.0);
 	painter->addMesh(saturn_ring_mesh, "mesh_saturn_ring", "./assets/2k_saturn_ring_alpha.png", vshader, fshader);
 
-	auto saturn_ring = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto saturn_ring = std::make_shared<CelestialObject>(glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	saturn_ring->setTriMesh(saturn_ring_mesh);
 	saturn_ring->setRotationSpeed(1.6f); // 土星环自转
 	// 土星环不需要公转，因为它已经作为土星的子节点，会跟随土星运动
@@ -226,15 +226,15 @@ void init()
 	TriMesh *uranus_mesh = new TriMesh();
 	uranus_mesh->generateSphere(30, 0.22); // 中等大小
 	uranus_mesh->setTranslation(glm::vec3(5.0, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	uranus_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	uranus_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	uranus_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	uranus_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	uranus_mesh->setAmbient(glm::vec4(0.5, 0.7, 0.8, 1.0)); // 天王星偏蓝绿色
 	uranus_mesh->setDiffuse(glm::vec4(0.7, 0.9, 1.0, 1.0));
 	uranus_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	uranus_mesh->setShininess(35.0);
 	painter->addMesh(uranus_mesh, "mesh_uranus", "./assets/2k_uranus.jpg", vshader, fshader);
 
-	auto uranus = std::make_shared<CelestialObject>(glm::vec3(5.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto uranus = std::make_shared<CelestialObject>(glm::vec3(5.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	uranus->setTriMesh(uranus_mesh);
 	uranus->setRotationSpeed(1.1f); // 天王星自转
 	uranus->setOrbitRadius(5.0f); // 天王星公转半径
@@ -246,15 +246,15 @@ void init()
 	TriMesh *neptune_mesh = new TriMesh();
 	neptune_mesh->generateSphere(30, 0.22); // 与天王星大小相似
 	neptune_mesh->setTranslation(glm::vec3(5.5, 0.0, 0.0)); // 最远的轨道（相对于父节点的偏移）
-	neptune_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
-	neptune_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
+	neptune_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
+	neptune_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	neptune_mesh->setAmbient(glm::vec4(0.2, 0.4, 0.8, 1.0)); // 海王星深蓝色
 	neptune_mesh->setDiffuse(glm::vec4(0.4, 0.6, 1.0, 1.0));
 	neptune_mesh->setSpecular(glm::vec4(0.3, 0.3, 0.3, 1.0));
 	neptune_mesh->setShininess(40.0);
 	painter->addMesh(neptune_mesh, "mesh_neptune", "./assets/2k_neptune.jpg", vshader, fshader);
 
-	auto neptune = std::make_shared<CelestialObject>(glm::vec3(5.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0, 1.0, 1.0));
+	auto neptune = std::make_shared<CelestialObject>(glm::vec3(5.5, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	neptune->setTriMesh(neptune_mesh);
 	neptune->setRotationSpeed(1.0f); // 海王星自转
 	neptune->setOrbitRadius(5.5f); // 海王星公转半径
@@ -313,6 +313,26 @@ void printHelp()
 }
 
 // 键盘响应函数
+void printControlHelp()
+{
+    std::cout << "\n================================================" << std::endl;
+    std::cout << "Control Solar System Simulation" << std::endl;
+    std::cout << "================================================" << std::endl;
+    std::cout << "[Simulation Speed]" << std::endl;
+    std::cout << "R: Increase rotation speed base" << std::endl;
+    std::cout << "r: Decrease rotation speed base" << std::endl;
+    std::cout << "V: Increase revolution speed base" << std::endl;
+    std::cout << "v: Decrease revolution speed base" << std::endl;
+    std::cout << "[Size Control]" << std::endl;
+    std::cout << "S: Increase size scale base" << std::endl;
+    std::cout << "s: Decrease size scale base" << std::endl;
+    std::cout << "[Current Values]" << std::endl;
+    std::cout << "Rotation Speed Base: " << g_rotation_speed_base << std::endl;
+    std::cout << "Revolution Speed Base: " << g_revolution_speed_base << std::endl;
+    std::cout << "Size Scale Base: " << g_size_scale_base << std::endl;
+    std::cout << "================================================" << std::endl << std::endl;
+}
+
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mode)
 {
 	float tmp;
@@ -322,6 +342,23 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		{
 		case GLFW_KEY_ESCAPE: exit(EXIT_SUCCESS); break;
 		case GLFW_KEY_H: printHelp(); break;
+		case GLFW_KEY_C: printControlHelp(); break;
+		case GLFW_KEY_R: // 增加自转速度基值
+			g_rotation_speed_base += 0.1f;
+			std::cout << "Rotation Speed Base increased to: " << g_rotation_speed_base << std::endl;
+			break;
+		case GLFW_KEY_T: // 减少自转速度基值 (使用T键因为r是小写)
+			if (g_rotation_speed_base > 0.1f) g_rotation_speed_base -= 0.1f;
+			std::cout << "Rotation Speed Base decreased to: " << g_rotation_speed_base << std::endl;
+			break;
+		case GLFW_KEY_V: // 增加公转速度基值
+			g_revolution_speed_base += 0.1f;
+			std::cout << "Revolution Speed Base increased to: " << g_revolution_speed_base << std::endl;
+			break;
+		case GLFW_KEY_B: // 减少公转速度基值
+			if (g_revolution_speed_base > 0.1f) g_revolution_speed_base -= 0.1f;
+			std::cout << "Revolution Speed Base decreased to: " << g_revolution_speed_base << std::endl;
+			break;
 		default:
 			camera->keyboard(key, action, mode);
 			break;

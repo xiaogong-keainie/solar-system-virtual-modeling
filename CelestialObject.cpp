@@ -3,6 +3,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/rotate_vector.hpp>
 
+// 定义全局参数控制变量
+float g_rotation_speed_base = 1.0f;      // 自转速度基值
+float g_revolution_speed_base = 1.0f;    // 公转速度基值
+float g_size_scale_base = 1.0f;          // 天体大小基值
+
 CelestialObject::CelestialObject()
     : SceneObject()
     , rotationSpeed(0.5f)
@@ -33,14 +38,20 @@ CelestialObject::~CelestialObject() {
 }
 
 void CelestialObject::update(float deltaTime) {
+    // 使用全局基值调整自转速度
+    float adjustedRotationSpeed = rotationSpeed * g_rotation_speed_base;
+
     // 更新自转
     glm::vec3 currentRotation = getRotation();
-    currentRotation.y += rotationSpeed * deltaTime;
+    currentRotation.y += adjustedRotationSpeed * deltaTime;
     setRotation(currentRotation);
+
+    // 使用全局基值调整公转速度
+    float adjustedOrbitSpeed = orbitSpeed * g_revolution_speed_base;
 
     // 如果有公转半径，执行公转
     if (orbitRadius > 0.0f && getParent() != nullptr) {
-        orbitAngle += orbitSpeed * deltaTime;
+        orbitAngle += adjustedOrbitSpeed * deltaTime;
 
         // 计算公转位置（围绕父节点的原点公转）
         glm::vec3 orbitPosition;

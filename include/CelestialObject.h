@@ -4,6 +4,11 @@
 #include "SceneObject.h"
 #include <glm/glm.hpp>
 
+// 全局参数控制变量
+extern float g_rotation_speed_base;      // 自转速度基值
+extern float g_revolution_speed_base;    // 公转速度基值
+extern float g_size_scale_base;          // 天体大小基值
+
 class CelestialObject : public SceneObject {
 public:
     CelestialObject();
