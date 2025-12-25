@@ -572,10 +572,12 @@ void TriMesh::generateRing(int num_division, float inner_radius, float outer_rad
 		vertex_normals.push_back(glm::vec3(0.0, 0.0, 1.0)); // 环面法向量垂直于XY平面
 		vertex_colors.push_back(glm::vec3(1.0, 1.0, 1.0));
 
-		// 极坐标纹理映射：角度映射到U坐标，半径映射到V坐标
-		// 将角度从[0, 2π]映射到[0, 1]，半径从[inner_radius, outer_radius]映射到[0, 1]
-		float u = angle / (2.0f * M_PI); // 角度映射到[0, 1]
-		float v = (outer_radius - sqrt(x*x + y*y)) / (outer_radius - inner_radius); // 半径映射到[0, 1]，外半径对应v=0，内半径对应v=1
+		// 改进的纹理映射：对于细长矩形纹理（如土星环纹理）
+		// 将圆环的半径坐标映射到纹理的横坐标（U坐标）
+		// 将圆环的角度坐标映射到纹理的纵坐标（V坐标）
+		// 这样可以确保在相同半径下纹理的一致性（r相同，对应的横坐标相同）
+		float u = (sqrt(x*x + y*y) - inner_radius) / (outer_radius - inner_radius); // 半径映射到纹理的U坐标（横坐标）
+		float v = angle / (2.0f * M_PI); // 角度映射到纹理的V坐标（纵坐标）
 		vertex_textures.push_back(glm::vec2(u, v));
 	}
 
@@ -590,9 +592,9 @@ void TriMesh::generateRing(int num_division, float inner_radius, float outer_rad
 		vertex_normals.push_back(glm::vec3(0.0, 0.0, 1.0)); // 环面法向量垂直于XY平面
 		vertex_colors.push_back(glm::vec3(1.0, 1.0, 1.0));
 
-		// 极坐标纹理映射：角度映射到U坐标，半径映射到V坐标
-		float u = angle / (2.0f * M_PI); // 角度映射到[0, 1]
-		float v = (outer_radius - sqrt(x*x + y*y)) / (outer_radius - inner_radius); // 半径映射到[0, 1]，外半径对应v=0，内半径对应v=1
+		// 改进的纹理映射：对于细长矩形纹理
+		float u = (sqrt(x*x + y*y) - inner_radius) / (outer_radius - inner_radius); // 半径映射到纹理的U坐标（横坐标）
+		float v = angle / (2.0f * M_PI); // 角度映射到纹理的V坐标（纵坐标）
 		vertex_textures.push_back(glm::vec2(u, v));
 	}
 

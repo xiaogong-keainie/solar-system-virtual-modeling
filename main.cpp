@@ -167,7 +167,7 @@ void init()
 	TriMesh *jupiter_mesh = new TriMesh();
 	jupiter_mesh->generateSphere(40, 0.35); // 比较大
 	jupiter_mesh->setTranslation(glm::vec3(4.0, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	jupiter_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
+	jupiter_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
 	jupiter_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
 	jupiter_mesh->setAmbient(glm::vec4(0.6, 0.5, 0.4, 1.0)); // 木星偏黄棕色
 	jupiter_mesh->setDiffuse(glm::vec4(0.8, 0.7, 0.6, 1.0));
@@ -187,7 +187,7 @@ void init()
 	TriMesh *saturn_mesh = new TriMesh();
 	saturn_mesh->generateSphere(35, 0.3); // 大小适中
 	saturn_mesh->setTranslation(glm::vec3(4.5, 0.0, 0.0)); // 更远的轨道（相对于父节点的偏移）
-	saturn_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
+	saturn_mesh->setRotation(glm::vec3(90.0, 0.0, 0.0));
 	saturn_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
 	saturn_mesh->setAmbient(glm::vec4(0.7, 0.6, 0.5, 1.0)); // 土星偏金黄色
 	saturn_mesh->setDiffuse(glm::vec4(0.9, 0.8, 0.7, 1.0));
@@ -207,7 +207,7 @@ void init()
 	TriMesh *saturn_ring_mesh = new TriMesh();
 	saturn_ring_mesh->generateRing(60, 0.35, 0.45); // 60个分割，内半径0.4，外半径0.7
 	saturn_ring_mesh->setTranslation(glm::vec3(0.0, 0.0, 0.0)); // 相对于土星的位置（相对于父节点的偏移）
-	saturn_ring_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
+	saturn_ring_mesh->setRotation(glm::vec3(45.0, 0.0, 0.0));
 	saturn_ring_mesh->setScale(glm::vec3(1.0, 1.0, 1.0));
 	saturn_ring_mesh->setAmbient(glm::vec4(0.7, 0.6, 0.5, 1.0)); // 与土星相似的颜色
 	saturn_ring_mesh->setDiffuse(glm::vec4(0.9, 0.8, 0.7, 1.0));
