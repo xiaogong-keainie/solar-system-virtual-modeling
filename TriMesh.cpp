@@ -151,9 +151,9 @@ glm::mat4 TriMesh::getModelMatrix()
 	glm::mat4 model = glm::mat4(1.0f);
 	glm::vec3 trans = getTranslation();
 	model = glm::translate(model, getTranslation());
-	model = glm::rotate(model, glm::radians(getRotation()[0]), glm::vec3(1.0, 0.0, 0.0));
-	model = glm::rotate(model, glm::radians(getRotation()[1]), glm::vec3(0.0, 1.0, 0.0));
 	model = glm::rotate(model, glm::radians(getRotation()[2]), glm::vec3(0.0, 0.0, 1.0));
+	model = glm::rotate(model, glm::radians(getRotation()[1]), glm::vec3(0.0, 1.0, 0.0));
+	model = glm::rotate(model, glm::radians(getRotation()[0]), glm::vec3(1.0, 0.0, 0.0));
 	model = glm::scale(model, getScale());
 	return model;
 }
