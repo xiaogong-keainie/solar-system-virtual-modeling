@@ -1,4 +1,4 @@
-# cmake version
+﻿# cmake version
 cmake_minimum_required(VERSION 3.1)
 
 # c++11
@@ -22,6 +22,7 @@ project(main)
 aux_source_directory("./" PROJECT_SOURCES)
 # 添加CelestialObject.cpp到源文件列表
 list(APPEND PROJECT_SOURCES "./CelestialObject.cpp")
+list(APPEND PROJECT_SOURCES "./ShadowMap.cpp")
 add_executable(main ${PROJECT_SOURCES})
 target_include_directories(main PRIVATE include)
 

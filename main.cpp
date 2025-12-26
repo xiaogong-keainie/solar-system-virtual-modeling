@@ -6,6 +6,7 @@
 #include "SceneObject.h"
 #include "CelestialObject.h"
 #include "HierarchyManager.h"
+#include "ShadowMap.h"
 
 #include <vector>
 #include <string>
@@ -23,6 +24,9 @@ MeshPainter *painter = new MeshPainter();
 // 层级管理器
 std::unique_ptr<HierarchyManager> hierarchyManager = std::make_unique<HierarchyManager>();
 
+// 阴影映射器
+std::unique_ptr<ShadowMap> shadowMap = std::make_unique<ShadowMap>();
+
 // 这个用来回收和删除我们创建的物体对象
 std::vector<TriMesh *> meshList;
 
@@ -35,12 +39,13 @@ void init()
 
 
 
-	// 设置光源位置
-	light->setTranslation(glm::vec3(0.0, 0.0, 2.0));
+	// 设置光源位置（点光源在原点）
+	light->setTranslation(glm::vec3(0.0, 0.0, 0.0)); // 太阳在原点
 	light->setAmbient(glm::vec4(1.0, 1.0, 1.0, 1.0)); // 环境光
 	light->setDiffuse(glm::vec4(1.0, 1.0, 1.0, 1.0)); // 漫反射
 	light->setSpecular(glm::vec4(1.0, 1.0, 1.0, 1.0)); // 镜面反射
-	light->setAttenuation(1.0, 0.045, 0.0075); // 衰减系数
+	light->setAttenuation(1.0, 0.045, 0.0075); // 点光源需要衰减系数
+	// 移除方向光设置，因为我们使用点光源
 
 
 	openGLObject mesh_object;
@@ -213,7 +218,7 @@ void init()
 
 	// 生成土星环
 	TriMesh *saturn_ring_mesh = new TriMesh();
-	saturn_ring_mesh->generateRing(60, 0.35, 0.45); // 60个分割，内半径0.4，外半径0.7
+	saturn_ring_mesh->generateRing(60, 0.35, 0.50); // 60个分割，内半径0.4，外半径0.7
 	saturn_ring_mesh->setTranslation(glm::vec3(0.0, 0.0, 0.0)); // 相对于土星的位置（相对于父节点的偏移）
 	saturn_ring_mesh->setRotation(glm::vec3(70.0, 0.0, 0.0));
 	saturn_ring_mesh->setScale(glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
@@ -276,25 +281,72 @@ void init()
 	// 将太阳添加到层级管理器（作为根对象）
 	hierarchyManager->addRootObject(sun);
 
-	// glClearColor(1.0, 1.0, 1.0, 1.0);
+    // 初始化阴影映射器
+    shadowMap->init(2048, 2048); // 2048x2048分辨率的阴影贴图
+    // 太阳始终在原点，所以光源位置总是原点
+    shadowMap->setLightPosition(glm::vec3(0.0f, 0.0f, 0.0f)); // 太阳位置作为光源
+
+	// glClearColor(1.0, 0.0, 0.0, 1.0);
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 }
 
 
 void display()
 {
-
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	// 更新层级管理器中的所有对象
+	if (hierarchyManager) {
+		hierarchyManager->update(0.01f); // 使用小的时间步长
+	}
+
+	// 第一趟：从光源视角渲染深度图（不包括太阳）
+	if (shadowMap) {
+		// 获取相机位置并转换为vec3
+		glm::vec3 cameraPosition = glm::vec3(camera->eye);
+		// 获取光源空间变换矩阵，根据相机位置动态调整观察方向
+		glm::mat4 lightSpaceMatrix = shadowMap->getLightSpaceMatrix(cameraPosition);
+
+		// 绑定阴影贴图进行深度渲染
+		shadowMap->bindForDepthRendering();
+
+		// 设置深度测试
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
+
+		// 渲染除太阳外的所有天体到深度贴图
+		if (hierarchyManager) {
+			hierarchyManager->renderForDepth(painter, lightSpaceMatrix);
+		} else {
+			painter->drawMeshesForDepth(light, lightSpaceMatrix);
+		}
+
+		// 解绑帧缓冲
+		shadowMap->bindForShadowCalculation();
+	}
+
+	// 第二趟：正常渲染场景，使用阴影贴图
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	// 启用深度测试
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
+
+	// 获取光源空间变换矩阵用于阴影计算
+	// 使用与深度渲染相同的相机位置参数，确保两个阶段的矩阵一致
+	glm::vec3 cameraPosition = glm::vec3(camera->eye);
+	glm::mat4 lightSpaceMatrix = shadowMap->getLightSpaceMatrix(cameraPosition);
+
+	// 传递阴影贴图给着色器
+	glActiveTexture(GL_TEXTURE1); // 使用纹理单元1
+	glBindTexture(GL_TEXTURE_2D, shadowMap->getDepthTexture());
 
 	// 使用层级管理器渲染场景
 	if (hierarchyManager) {
-		// 更新层级管理器中的所有对象
-		hierarchyManager->update(0.01f); // 使用小的时间步长
-		hierarchyManager->render(painter, light, camera);
+		hierarchyManager->render(painter, light, camera, lightSpaceMatrix);
 	} else {
 		painter->drawMeshes(light, camera);
 	}
-
 }
 
 
@@ -396,6 +448,9 @@ void cleanData() {
 
 	delete painter;
 	painter = NULL;
+
+	// 释放阴影映射器
+	shadowMap.reset();
 
 	for (int i=0; i<meshList.size(); i++) {
 		delete meshList[i];

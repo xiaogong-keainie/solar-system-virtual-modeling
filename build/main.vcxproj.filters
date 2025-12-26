@@ -19,6 +19,9 @@
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\SceneObject.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\ShadowMap.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="E:\vscode_project\computer_graphics\final_proj\TransformNode.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

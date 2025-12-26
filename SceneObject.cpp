@@ -22,18 +22,14 @@ SceneObject::~SceneObject() {
 }
 
 void SceneObject::render(MeshPainter* painter, Light* light, Camera* camera) {
-    std::cout << "SceneObject::render() called - triMesh: " << (triMesh ? "exists" : "null")
-              << ", painter: " << (painter ? "exists" : "null") << std::endl;
+    glm::mat4 defaultLightSpaceMatrix(1.0f); // 默认单位矩阵
+    render(painter, light, camera, defaultLightSpaceMatrix);
+}
 
+void SceneObject::render(MeshPainter* painter, Light* light, Camera* camera, const glm::mat4& lightSpaceMatrix) {
     if (triMesh && painter) {
         // 获取全局变换矩阵
         glm::mat4 globalTransform = getGlobalTransform();
-
-        std::cout << "Global transform matrix:" << std::endl;
-        std::cout << globalTransform[0][0] << " " << globalTransform[0][1] << " " << globalTransform[0][2] << " " << globalTransform[0][3] << std::endl;
-        std::cout << globalTransform[1][0] << " " << globalTransform[1][1] << " " << globalTransform[1][2] << " " << globalTransform[1][3] << std::endl;
-        std::cout << globalTransform[2][0] << " " << globalTransform[2][1] << " " << globalTransform[2][2] << " " << globalTransform[2][3] << std::endl;
-        std::cout << globalTransform[3][0] << " " << globalTransform[3][1] << " " << globalTransform[3][2] << " " << globalTransform[3][3] << std::endl;
 
         // 直接设置TriMesh的变换参数
         // 从变换矩阵中提取平移、旋转和缩放部分
@@ -71,9 +67,41 @@ void SceneObject::render(MeshPainter* painter, Light* light, Camera* camera) {
         triMesh->setRotation(glm::degrees(rotation)); // 转换为度数
         triMesh->setScale(scale);
 
-        std::cout << "Setting translation to: " << translation.x << ", " << translation.y << ", " << translation.z << std::endl;
-        std::cout << "Setting rotation to: " << glm::degrees(rotation.x) << ", " << glm::degrees(rotation.y) << ", " << glm::degrees(rotation.z) << std::endl;
-        std::cout << "Setting scale to: " << scale.x << ", " << scale.y << ", " << scale.z << std::endl;
+        // 从MeshPainter获取对应的openGLObject
+        // 需要根据triMesh查找对应的openGLObject
+        auto meshNames = painter->getMeshNames();
+        auto meshes = painter->getMeshes();
+        auto openglObjects = painter->getOpenGLObj();
+
+        for(size_t i = 0; i < meshes.size(); ++i) {
+            if(meshes[i] == triMesh && i < openglObjects.size()) {
+                // 检查当前网格是否是太阳，如果是太阳则不应用阴影
+                bool isSun = (meshNames[i] == "mesh_sun");
+                painter->drawMesh(triMesh, openglObjects[i], light, camera, lightSpaceMatrix, isSun);
+                break;
+            }
+        }
+    }
+
+    // 递归渲染子节点
+    for (auto& child : getChildren()) {
+        auto sceneChild = std::dynamic_pointer_cast<SceneObject>(child);
+        if (sceneChild) {
+            sceneChild->render(painter, light, camera, lightSpaceMatrix);
+        }
+    }
+}
+
+void SceneObject::update(float deltaTime) {
+    // 基础的更新逻辑，子类可以重写以实现自转或公转
+    // 例如：行星自转、公转等
+    // 这里可以实现一些基本的旋转逻辑
+}
+
+void SceneObject::renderForDepth(MeshPainter* painter, const glm::mat4& lightSpaceMatrix) {
+    if (triMesh && painter) {
+        // 获取全局变换矩阵
+        glm::mat4 globalTransform = getGlobalTransform();
 
         // 从MeshPainter获取对应的openGLObject
         // 需要根据triMesh查找对应的openGLObject
@@ -83,28 +111,20 @@ void SceneObject::render(MeshPainter* painter, Light* light, Camera* camera) {
 
         for(size_t i = 0; i < meshes.size(); ++i) {
             if(meshes[i] == triMesh && i < openglObjects.size()) {
-                std::cout << "Found matching mesh, drawing..." << std::endl;
-                painter->drawMesh(triMesh, openglObjects[i], light, camera);
+                // 不对太阳进行深度渲染，避免太阳表面遮住所有光线
+                if (meshNames[i] != "mesh_sun") {
+                    painter->drawMeshForDepth(triMesh, openglObjects[i], globalTransform, lightSpaceMatrix);
+                }
                 break;
             }
         }
-    } else {
-        std::cout << "Either triMesh or painter is null" << std::endl;
     }
 
     // 递归渲染子节点
-    std::cout << "Rendering " << getChildren().size() << " children" << std::endl;
     for (auto& child : getChildren()) {
         auto sceneChild = std::dynamic_pointer_cast<SceneObject>(child);
         if (sceneChild) {
-            std::cout << "Rendering child node" << std::endl;
-            sceneChild->render(painter, light, camera);
+            sceneChild->renderForDepth(painter, lightSpaceMatrix);
         }
     }
-}
-
-void SceneObject::update(float deltaTime) {
-    // 基础的更新逻辑，子类可以重写以实现自转或公转
-    // 例如：行星自转、公转等
-    // 这里可以实现一些基本的旋转逻辑
 }

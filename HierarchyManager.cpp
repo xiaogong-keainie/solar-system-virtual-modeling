@@ -35,3 +35,17 @@ void HierarchyManager::render(MeshPainter* painter, Light* light, Camera* camera
         obj->render(painter, light, camera);
     }
 }
+
+void HierarchyManager::render(MeshPainter* painter, Light* light, Camera* camera, const glm::mat4& lightSpaceMatrix) {
+    // 渲染根级对象及其子层级，带阴影计算
+    for (auto& obj : rootObjects) {
+        obj->render(painter, light, camera, lightSpaceMatrix);
+    }
+}
+
+void HierarchyManager::renderForDepth(MeshPainter* painter, const glm::mat4& lightSpaceMatrix) {
+    // 渲染根级对象及其子层级用于生成深度图
+    for (auto& obj : rootObjects) {
+        obj->renderForDepth(painter, lightSpaceMatrix);
+    }
+}

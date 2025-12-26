@@ -3,7 +3,9 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-MeshPainter::MeshPainter(){};
+MeshPainter::MeshPainter(){
+    // 初始化深度着色器程序
+};
 MeshPainter::~MeshPainter(){};
 
 std::vector<std::string> MeshPainter::getMeshNames(){ return mesh_names;};
@@ -45,6 +47,9 @@ void MeshPainter::bindObjectAndData(TriMesh *mesh, openGLObject &object, const s
 	object.fshader = fshader;
 	object.program = InitShader(object.vshader.c_str(), object.fshader.c_str());
 
+	// 创建深度着色器程序
+	object.depthProgram = InitShader("shaders/depth_vshader.glsl", "shaders/depth_fshader.glsl");
+
     // 将顶点传入着色器
 	object.pLocation = glGetAttribLocation(object.program, "vPosition");
 	glEnableVertexAttribArray(object.pLocation);
@@ -58,15 +63,15 @@ void MeshPainter::bindObjectAndData(TriMesh *mesh, openGLObject &object, const s
     // 将法向量传入着色器
 	object.nLocation = glGetAttribLocation(object.program, "vNormal");
 	glEnableVertexAttribArray(object.nLocation);
-	glVertexAttribPointer(object.nLocation, 3, 
-		GL_FLOAT, GL_FALSE, 0, 
+	glVertexAttribPointer(object.nLocation, 3,
+		GL_FLOAT, GL_FALSE, 0,
 		BUFFER_OFFSET( (points.size() + colors.size())  * sizeof(glm::vec3)));
 
     // @TODO: Task1 将纹理坐标传入着色器
     // 将纹理坐标传入着色器
     object.tLocation = glGetAttribLocation(object.program, "vTexture");
     glEnableVertexAttribArray(object.tLocation);
-    glVertexAttribPointer(object.tLocation, 2, GL_FLOAT, GL_FALSE, 0, 
+    glVertexAttribPointer(object.tLocation, 2, GL_FLOAT, GL_FALSE, 0,
                           BUFFER_OFFSET((points.size() + colors.size() + normals.size()) * sizeof(glm::vec3)));
 
 
@@ -74,6 +79,7 @@ void MeshPainter::bindObjectAndData(TriMesh *mesh, openGLObject &object, const s
 	object.modelLocation = glGetUniformLocation(object.program, "model");
 	object.viewLocation = glGetUniformLocation(object.program, "view");
 	object.projectionLocation = glGetUniformLocation(object.program, "projection");
+	object.lightSpaceMatrixLocation = glGetUniformLocation(object.program, "lightSpaceMatrix"); // 用于阴影计算
 
 	object.shadowLocation = glGetUniformLocation(object.program, "isShadow");
 
@@ -88,7 +94,7 @@ void MeshPainter::bindObjectAndData(TriMesh *mesh, openGLObject &object, const s
     printf("points: %d, textures: %d\n",
        points.size(), textures.size());
 
-    
+
     // Clean up
     glUseProgram(0);
 	glBindVertexArray(0);
@@ -144,7 +150,18 @@ void MeshPainter::addMesh( TriMesh* mesh, const std::string &name, const std::st
 
 
 void MeshPainter::drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Camera* camera){
-    
+
+    // 相机矩阵计算
+	camera->updateCamera();
+	camera->viewMatrix = camera->getViewMatrix();
+	camera->projMatrix = camera->getProjectionMatrix(false);
+
+	glm::mat4 defaultLightSpaceMatrix(1.0f); // 默认单位矩阵
+	drawMesh(mesh, object, light, camera, defaultLightSpaceMatrix);
+};
+
+void MeshPainter::drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Camera* camera, const glm::mat4& lightSpaceMatrix, bool isSun){
+
     // 相机矩阵计算
 	camera->updateCamera();
 	camera->viewMatrix = camera->getViewMatrix();
@@ -161,6 +178,10 @@ void MeshPainter::drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Ca
 	glUniformMatrix4fv(object.modelLocation, 1, GL_FALSE, &modelMatrix[0][0]);
 	glUniformMatrix4fv(object.viewLocation, 1, GL_TRUE, &camera->viewMatrix[0][0]);
 	glUniformMatrix4fv(object.projectionLocation, 1, GL_TRUE, &camera->projMatrix[0][0]);
+
+	// 传递光源空间变换矩阵用于阴影计算
+	glUniformMatrix4fv(object.lightSpaceMatrixLocation, 1, GL_FALSE, &lightSpaceMatrix[0][0]);
+
 	// 将着色器 isShadow 设置为0，表示正常绘制的颜色，如果是1着表示阴影
 	glUniform1i(object.shadowLocation, 0);
 
@@ -169,7 +190,14 @@ void MeshPainter::drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Ca
     glBindTexture(GL_TEXTURE_2D, object.texture);// 该语句必须，否则将只使用同一个纹理进行绘制
     // 传递纹理数据 将生成的纹理传给shader
     glUniform1i(glGetUniformLocation(object.program, "texture"), 0);
-    
+
+	// 传递阴影贴图 - 注意：我们没有将阴影贴图ID传递给着色器
+	// 需要确保在调用此函数之前，阴影贴图已经绑定到纹理单元1
+	glUniform1i(glGetUniformLocation(object.program, "shadowMap"), 1); // 纹理单元1
+
+	// 传递是否是太阳的参数给着色器
+	glUniform1i(glGetUniformLocation(object.program, "isSun"), isSun);
+
 	// 将材质和光源数据传递给着色器
 	bindLightAndMaterial(mesh, object, light, camera);
 	// 绘制
@@ -181,11 +209,40 @@ void MeshPainter::drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Ca
 
 };
 
+void MeshPainter::drawMeshForDepth(TriMesh* mesh, openGLObject &object, const glm::mat4& modelMatrix, const glm::mat4& lightSpaceMatrix) {
+    glBindVertexArray(object.vao);
+    glUseProgram(object.depthProgram);
+
+    // 传递矩阵
+    GLuint modelLoc = glGetUniformLocation(object.depthProgram, "model");
+    GLuint lightSpaceMatrixLoc = glGetUniformLocation(object.depthProgram, "lightSpaceMatrix");
+    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, &modelMatrix[0][0]);
+    glUniformMatrix4fv(lightSpaceMatrixLoc, 1, GL_FALSE, &lightSpaceMatrix[0][0]);
+
+    // 绘制
+    glDrawArrays(GL_TRIANGLES, 0, mesh->getPoints().size());
+
+    glBindVertexArray(0);
+    glUseProgram(0);
+};
+
 
 void MeshPainter::drawMeshes(Light *light, Camera* camera){
     for (int i = 0; i < meshes.size(); i++)
     {
         drawMesh(meshes[i], opengl_objects[i], light, camera);
+    }
+};
+
+void MeshPainter::drawMeshesForDepth(Light *light, const glm::mat4& lightSpaceMatrix) {
+    for (int i = 0; i < meshes.size(); i++) {
+        // 不对太阳进行深度渲染，避免太阳表面遮住所有光线
+        if (mesh_names[i] != "mesh_sun") {
+            // 对于直接存储在MeshPainter中的mesh，使用其局部modelMatrix
+            // 注意：这部分代码在使用hierarchyManager时不会被调用
+            glm::mat4 modelMatrix = meshes[i]->getModelMatrix();
+            drawMeshForDepth(meshes[i], opengl_objects[i], modelMatrix, lightSpaceMatrix);
+        }
     }
 };
 
@@ -205,6 +262,7 @@ void MeshPainter::cleanMeshes(){
 
         glDeleteBuffers(1, &opengl_objects[i].vbo);
         glDeleteProgram(opengl_objects[i].program);
+        glDeleteProgram(opengl_objects[i].depthProgram); // 删除深度着色器程序
     }
 
     meshes.clear();

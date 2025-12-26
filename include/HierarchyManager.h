@@ -25,6 +25,8 @@ public:
     // 渲染整个层级结构
     void render();
     void render(MeshPainter* painter, Light* light, Camera* camera);
+    void render(MeshPainter* painter, Light* light, Camera* camera, const glm::mat4& lightSpaceMatrix);
+    void renderForDepth(MeshPainter* painter, const glm::mat4& lightSpaceMatrix);
 
     // 获取所有对象（用于管理）
     const std::vector<std::shared_ptr<SceneObject>>& getRootObjects() const { return rootObjects; }

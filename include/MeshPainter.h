@@ -17,6 +17,8 @@ struct openGLObject
 
 	// 着色器程序
 	GLuint program;
+	// 深度渲染着色器程序
+	GLuint depthProgram;
 	// 着色器文件
 	std::string vshader;
 	std::string fshader;
@@ -34,6 +36,7 @@ struct openGLObject
 	GLuint modelLocation;
 	GLuint viewLocation;
 	GLuint projectionLocation;
+	GLuint lightSpaceMatrixLocation; // 用于阴影计算
 
 	// 阴影变量
 	GLuint shadowLocation;
@@ -67,8 +70,17 @@ public:
 	// 绘制物体
     void drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Camera* camera);
 
+	// 绘制物体（带阴影计算）
+    void drawMesh(TriMesh* mesh, openGLObject &object, Light *light, Camera* camera, const glm::mat4& lightSpaceMatrix, bool isSun = false);
+
+	// 深度渲染物体
+    void drawMeshForDepth(TriMesh* mesh, openGLObject &object, const glm::mat4& modelMatrix, const glm::mat4& lightSpaceMatrix);
+
 	// 绘制多个物体
     void drawMeshes(Light *light, Camera* camera);
+
+	// 深度渲染多个物体（不包括太阳）
+    void drawMeshesForDepth(Light *light, const glm::mat4& lightSpaceMatrix);
 
 	// 清空数据
     void cleanMeshes();

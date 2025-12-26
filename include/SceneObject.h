@@ -26,6 +26,8 @@ public:
 
     // 渲染方法
     virtual void render(MeshPainter* painter, Light* light, Camera* camera);
+    virtual void render(MeshPainter* painter, Light* light, Camera* camera, const glm::mat4& lightSpaceMatrix);
+    virtual void renderForDepth(MeshPainter* painter, const glm::mat4& lightSpaceMatrix);
 
     // 更新方法
     virtual void update(float deltaTime);
