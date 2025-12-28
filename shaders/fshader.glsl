@@ -53,8 +53,6 @@ float ShadowCalculation(vec4 fragPosLightSpace)
     // 将坐标从[-1,1]转换到[0,1]
     projCoords = projCoords * 0.5 + 0.5;
 
-    // 获取最近的深度值
-    float closestDepth = texture(shadowMap, projCoords.xy).r;
     // 获取当前片段的深度值
     float currentDepth = projCoords.z;
 
@@ -63,7 +61,23 @@ float ShadowCalculation(vec4 fragPosLightSpace)
     float bias = 0.0005;
 
     // 计算阴影
-    float shadow = currentDepth - bias > closestDepth  ? 1.0 : 0.0;
+    float shadow = 0.0;
+    // 实现PCF（Percentage Closer Filtering）以平滑阴影边缘
+    vec2 texelSize = 1.0 / textureSize(shadowMap, 0); // 获取纹理像素大小
+    int sampleCount = 3; // 3x3采样核
+    float offset = float(sampleCount - 1) / 2.0;
+    
+    // 对周围的多个采样点进行采样
+    for(int x = -1; x <= 1; ++x)
+    {
+        for(int y = -1; y <= 1; ++y)
+        {
+            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
+            shadow += currentDepth - bias > pcfDepth ? 1.0 : 0.0;
+        }
+    }
+    // 平均所有采样结果
+    shadow /= 9.0; // 3x3采样核共有9个采样点
 
     // 检查片段是否在光空间视锥体外
     // 如果在视锥体外，不应用阴影
