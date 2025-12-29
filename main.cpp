@@ -30,6 +30,9 @@ std::unique_ptr<ShadowMap> shadowMap = std::make_unique<ShadowMap>();
 // 探测器对象
 std::shared_ptr<CelestialObject> detector;
 
+// 地球对象
+std::shared_ptr<CelestialObject> earth;
+
 // 这个用来回收和删除我们创建的物体对象
 std::vector<TriMesh *> meshList;
 
@@ -126,7 +129,7 @@ void init()
 	earth_mesh->setShininess(30.0);
 	painter->addMesh(earth_mesh, "mesh_earth", "./assets/2k_earth_daymap.jpg", vshader, fshader);
 
-	auto earth = std::make_shared<CelestialObject>(glm::vec3(3.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
+	earth = std::make_shared<CelestialObject>(glm::vec3(3.0, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(1.0 * g_size_scale_base, 1.0 * g_size_scale_base, 1.0 * g_size_scale_base)); // 使用全局大小缩放基值
 	earth->setTriMesh(earth_mesh);
 	earth->setRotationSpeed(1.0f); // 地球自转
 	earth->setRotationAxis(glm::vec3(0.0f, 0.985f, 0.174f)); // 地球自转轴（约23.4度倾斜）
@@ -374,9 +377,9 @@ void display()
 
 void printHelp()
 {
-	std::cout << "================================================" << std::endl;
-	std::cout << "Use mouse to controll the light position (drag)." << std::endl;
-	std::cout << "================================================" << std::endl << std::endl;
+	// std::cout << "================================================" << std::endl;
+	// std::cout << "Use mouse to controll the light position (drag)." << std::endl;
+	// std::cout << "================================================" << std::endl << std::endl;
 
 	std::cout << "Keyboard Usage" << std::endl;
 	std::cout <<
@@ -399,7 +402,12 @@ void printHelp()
 		"[Detector Control]" << std::endl <<
 		"Z:		Rotate detector around X-axis" << std::endl <<
 		"X:		Rotate detector around Y-axis" << std::endl <<
-		"C:		Rotate detector around Z-axis" << std::endl << std::endl;
+		"C:		Rotate detector around Z-axis" << std::endl <<
+		std::endl <<
+		"[Earth Control]" << std::endl <<
+		"J:		Rotate Earth around X-axis" << std::endl <<
+		"K:		Rotate Earth around Y-axis" << std::endl <<
+		"L:		Rotate Earth around Z-axis" << std::endl << std::endl;
 
 }
 
@@ -436,36 +444,54 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		case GLFW_KEY_Q: printControlHelp(); break;
 		case GLFW_KEY_R: // 增加自转速度基值
 			g_rotation_speed_base += 0.1f;
-			std::cout << "Rotation Speed Base increased to: " << g_rotation_speed_base << std::endl;
+			// std::cout << "Rotation Speed Base increased to: " << g_rotation_speed_base << std::endl;
 			break;
 		case GLFW_KEY_T: // 减少自转速度基值 (使用T键因为r是小写)
 			if (g_rotation_speed_base > 0.1f) g_rotation_speed_base -= 0.1f;
-			std::cout << "Rotation Speed Base decreased to: " << g_rotation_speed_base << std::endl;
+			// std::cout << "Rotation Speed Base decreased to: " << g_rotation_speed_base << std::endl;
 			break;
 		case GLFW_KEY_V: // 增加公转速度基值
 			g_revolution_speed_base += 0.1f;
-			std::cout << "Revolution Speed Base increased to: " << g_revolution_speed_base << std::endl;
+			// std::cout << "Revolution Speed Base increased to: " << g_revolution_speed_base << std::endl;
 			break;
 		case GLFW_KEY_B: // 减少公转速度基值
 			if (g_revolution_speed_base > 0.1f) g_revolution_speed_base -= 0.1f;
-			std::cout << "Revolution Speed Base decreased to: " << g_revolution_speed_base << std::endl;
+			// std::cout << "Revolution Speed Base decreased to: " << g_revolution_speed_base << std::endl;
 			break;
 		case GLFW_KEY_Z: // 探测器绕X轴旋转
 			if (detector) {
 				detector->addRotation(glm::vec3(10.0f, 0.0f, 0.0f)); // 立即增加X轴旋转
-				std::cout << "Detector rotated around X-axis" << std::endl;
+				// std::cout << "Detector rotated around X-axis" << std::endl;
 			}
 			break;
 		case GLFW_KEY_X: // 探测器绕Y轴旋转
 			if (detector) {
 				detector->addRotation(glm::vec3(0.0f, 10.0f, 0.0f)); // 立即增加Y轴旋转
-				std::cout << "Detector rotated around Y-axis" << std::endl;
+				// std::cout << "Detector rotated around Y-axis" << std::endl;
 			}
 			break;
 		case GLFW_KEY_C: // 探测器绕Z轴旋转
 			if (detector) {
 				detector->addRotation(glm::vec3(0.0f, 0.0f, 10.0f)); // 立即增加Z轴旋转
-				std::cout << "Detector rotated around Z-axis" << std::endl;
+				// std::cout << "Detector rotated around Z-axis" << std::endl;
+			}
+			break;
+		case GLFW_KEY_J: // 地球绕X轴旋转
+			if (earth) {
+				earth->addRotation(glm::vec3(0.1f, 0.0f, 0.0f)); // 立即增加X轴旋转
+				// std::cout << "Earth rotated around X-axis" << std::endl;
+			}
+			break;
+		case GLFW_KEY_K: // 地球绕Y轴旋转
+			if (earth) {
+				earth->addRotation(glm::vec3(0.0f, 0.1f, 0.0f)); // 立即增加Y轴旋转
+				// std::cout << "Earth rotated around Y-axis" << std::endl;
+			}
+			break;
+		case GLFW_KEY_L: // 地球绕Z轴旋转
+			if (earth) {
+				earth->addRotation(glm::vec3(0.0f, 0.0f, 0.1f)); // 立即增加Z轴旋转
+				// std::cout << "Earth rotated around Z-axis" << std::endl;
 			}
 			break;
 		default:
@@ -521,7 +547,7 @@ int main(int argc, char **argv)
 #endif
 
 	// 配置窗口属性
-	GLFWwindow* window = glfwCreateWindow(600, 600, u8"2023152017_朱启荣", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(600, 600, u8"2023152017_朱启荣_期末大作业", NULL, NULL);
 	if (window == NULL)
 	{
 		std::cout << "Failed to create GLFW window" << std::endl;

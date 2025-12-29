@@ -4,8 +4,8 @@
 #include <glm/gtx/rotate_vector.hpp>
 
 // 定义全局参数控制变量
-float g_rotation_speed_base = 1.0f;      // 自转速度基值
-float g_revolution_speed_base = 1.0f;    // 公转速度基值
+float g_rotation_speed_base = 0.1f;      // 自转速度基值
+float g_revolution_speed_base = 0.1f;    // 公转速度基值
 float g_size_scale_base = 1.0f;          // 天体大小基值
 
 CelestialObject::CelestialObject()
