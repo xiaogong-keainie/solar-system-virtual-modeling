@@ -45,7 +45,12 @@ void CelestialObject::update(float deltaTime) {
 
     // 更新自转
     glm::vec3 currentRotation = getRotation();
-    currentRotation += rotationAxis * adjustedRotationSpeed * deltaTime; // 使用自定义自转轴
+
+    // 根据旋转轴更新相应的旋转角度
+    currentRotation.x += rotationAxis.x * adjustedRotationSpeed * deltaTime;
+    currentRotation.y += rotationAxis.y * adjustedRotationSpeed * deltaTime;
+    currentRotation.z += rotationAxis.z * adjustedRotationSpeed * deltaTime;
+
     // 将角度限制在0-360度范围内，避免浮点数累积误差
     currentRotation.x = fmodf(currentRotation.x, 360.0f);
     currentRotation.y = fmodf(currentRotation.y, 360.0f);
@@ -78,4 +83,16 @@ void CelestialObject::update(float deltaTime) {
             celestialChild->update(deltaTime);
         }
     }
+}
+
+void CelestialObject::addRotation(const glm::vec3& rotationDelta) {
+    glm::vec3 currentRotation = getRotation();
+    currentRotation += rotationDelta;
+
+    // 将角度限制在0-360度范围内，避免浮点数累积误差
+    currentRotation.x = fmodf(currentRotation.x, 360.0f);
+    currentRotation.y = fmodf(currentRotation.y, 360.0f);
+    currentRotation.z = fmodf(currentRotation.z, 360.0f);
+
+    setRotation(currentRotation);
 }

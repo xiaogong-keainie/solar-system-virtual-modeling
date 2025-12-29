@@ -27,6 +27,9 @@ std::unique_ptr<HierarchyManager> hierarchyManager = std::make_unique<HierarchyM
 // 阴影映射器
 std::unique_ptr<ShadowMap> shadowMap = std::make_unique<ShadowMap>();
 
+// 探测器对象
+std::shared_ptr<CelestialObject> detector;
+
 // 这个用来回收和删除我们创建的物体对象
 std::vector<TriMesh *> meshList;
 
@@ -152,6 +155,25 @@ void init()
 	moon->setOrbitSpeed(1.5f); // 月球绕地球公转速度
 	earth->addChild(moon); // 月球围绕地球
 	meshList.push_back(moon_mesh);
+
+	// 生成月球探测器（圆柱形）
+	TriMesh *detector_mesh = new TriMesh();
+	detector_mesh->generateCylinder(20, 0.02, 0.04); // 20个分割，半径0.02，高度0.04
+	detector_mesh->setTranslation(glm::vec3(0.08, 0.0, 0.0)); // 相对于月球的位置（相对于父节点的偏移）
+	detector_mesh->setRotation(glm::vec3(0.0, 0.0, 0.0));
+	detector_mesh->setScale(glm::vec3(0.5 * g_size_scale_base, 0.5 * g_size_scale_base, 0.5 * g_size_scale_base)); // 使用全局大小缩放基值
+	detector_mesh->setAmbient(glm::vec4(0.8, 0.8, 0.8, 1.0)); // 探测器颜色偏银色
+	detector_mesh->setDiffuse(glm::vec4(0.9, 0.9, 0.9, 1.0));
+	detector_mesh->setSpecular(glm::vec4(0.5, 0.5, 0.5, 1.0));
+	detector_mesh->setShininess(30.0);
+	painter->addMesh(detector_mesh, "mesh_detector", "./assets/cylinder10.jpg", vshader, fshader);
+
+	detector = std::make_shared<CelestialObject>(glm::vec3(0.08, 0.0, 0.0), glm::vec3(0.0, 0.0, 0.0), glm::vec3(0.5 * g_size_scale_base, 0.5 * g_size_scale_base, 0.5 * g_size_scale_base)); // 使用全局大小缩放基值
+	detector->setTriMesh(detector_mesh);
+	detector->setRotationSpeed(0.0f); // 初始自转速度为0
+	detector->setRotationAxis(glm::vec3(1.0f, 0.0f, 0.0f)); // X轴为默认旋转轴
+	moon->addChild(detector); // 探测器围绕月球
+	meshList.push_back(detector_mesh);
 
 	// 生成火星
 	TriMesh *mars_mesh = new TriMesh();
@@ -371,7 +393,13 @@ void printHelp()
 		"W:		Move camera forward" << std::endl <<
 		"S:		Move camera backward" << std::endl <<
 		"A:		Move camera left" << std::endl <<
-		"D:		Move camera right" << std::endl << std::endl;
+		"D:		Move camera right" << std::endl <<
+
+		std::endl <<
+		"[Detector Control]" << std::endl <<
+		"Z:		Rotate detector around X-axis" << std::endl <<
+		"X:		Rotate detector around Y-axis" << std::endl <<
+		"C:		Rotate detector around Z-axis" << std::endl << std::endl;
 
 }
 
@@ -405,7 +433,7 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		{
 		case GLFW_KEY_ESCAPE: exit(EXIT_SUCCESS); break;
 		case GLFW_KEY_H: printHelp(); break;
-		case GLFW_KEY_C: printControlHelp(); break;
+		case GLFW_KEY_Q: printControlHelp(); break;
 		case GLFW_KEY_R: // 增加自转速度基值
 			g_rotation_speed_base += 0.1f;
 			std::cout << "Rotation Speed Base increased to: " << g_rotation_speed_base << std::endl;
@@ -421,6 +449,24 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 		case GLFW_KEY_B: // 减少公转速度基值
 			if (g_revolution_speed_base > 0.1f) g_revolution_speed_base -= 0.1f;
 			std::cout << "Revolution Speed Base decreased to: " << g_revolution_speed_base << std::endl;
+			break;
+		case GLFW_KEY_Z: // 探测器绕X轴旋转
+			if (detector) {
+				detector->addRotation(glm::vec3(10.0f, 0.0f, 0.0f)); // 立即增加X轴旋转
+				std::cout << "Detector rotated around X-axis" << std::endl;
+			}
+			break;
+		case GLFW_KEY_X: // 探测器绕Y轴旋转
+			if (detector) {
+				detector->addRotation(glm::vec3(0.0f, 10.0f, 0.0f)); // 立即增加Y轴旋转
+				std::cout << "Detector rotated around Y-axis" << std::endl;
+			}
+			break;
+		case GLFW_KEY_C: // 探测器绕Z轴旋转
+			if (detector) {
+				detector->addRotation(glm::vec3(0.0f, 0.0f, 10.0f)); // 立即增加Z轴旋转
+				std::cout << "Detector rotated around Z-axis" << std::endl;
+			}
 			break;
 		default:
 			camera->keyboard(key, action, mode);

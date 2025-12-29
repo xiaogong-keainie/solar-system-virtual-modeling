@@ -34,6 +34,9 @@ public:
     // 更新方法 - 实现自转和公转
     virtual void update(float deltaTime) override;
 
+    // 用于直接设置旋转的额外方法
+    void addRotation(const glm::vec3& rotationDelta);
+
 protected:
     float rotationSpeed;    // 自转速度
     glm::vec3 rotationAxis; // 自转轴
