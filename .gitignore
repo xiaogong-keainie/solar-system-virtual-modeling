@@ -2,3 +2,4 @@
 *.doc
 2023*
 build
+.vscode
